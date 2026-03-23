@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشخيص النظام</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .error {
+            color: red;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            color: green;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>تشخيص نظام الامتحانات</h1>
+    
+    <div class="section">
+        <h2>1. فحص قاعدة البيانات</h2>
+        <button onclick="checkDatabase()">فحص قاعدة البيانات</button>
+        <div id="databaseResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>2. اختبار تسجيل الدخول</h2>
+        <input type="text" id="studentCode" placeholder="كود الطالب" value="TEST001">
+        <button onclick="testLogin()">اختبار تسجيل الدخول</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>3. اختبار جلب الامتحانات</h2>
+        <button onclick="testStudentExams()">جلب امتحانات الطالب</button>
+        <div id="examsResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>4. إنشاء بيانات تجريبية كاملة</h2>
+        <button onclick="createTestData()">إنشاء طالب وامتحان تجريبي</button>
+        <div id="createTestDataResult"></div>
+    </div>
+    
+    <div class="section">
+        <h2>5. اختبار النظام الكامل</h2>
+        <button onclick="testFullSystem()">اختبار النظام الكامل</button>
+        <div id="fullSystemResult"></div>
+    </div>
+
+    <script>
+        let currentStudentCode = null;
+        
+        async function checkDatabase() {
+            const resultDiv = document.getElementById('databaseResult');
+            resultDiv.innerHTML = 'جاري الفحص...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/debug_exams');
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✓ تم الاتصال بقاعدة البيانات بنجاح</div>
+                        <h3>الامتحانات الموجودة (${data.all_exams.length}):</h3>
+                        <pre>${JSON.stringify(data.all_exams, null, 2)}</pre>
+                        <h3>الطلاب المسجلين (${data.all_students.length}):</h3>
+                        <pre>${JSON.stringify(data.all_students, null, 2)}</pre>
+                        <h3>أجزاء الكورس (${data.course_parts.length}):</h3>
+                        <pre>${JSON.stringify(data.course_parts, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">خطأ: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في الاتصال: ${error.message}</div>`;
+            }
+        }
+        
+        async function testLogin() {
+            const studentCode = document.getElementById('studentCode').value;
+            const resultDiv = document.getElementById('loginResult');
+            resultDiv.innerHTML = 'جاري اختبار تسجيل الدخول...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ student_code: studentCode })
+                });
+                
+                const data = await response.json();
+                
+                if (data.student) {
+                    currentStudentCode = studentCode;
+                    resultDiv.innerHTML = `
+                        <div class="success">✓ تم تسجيل الدخول بنجاح</div>
+                        <pre>${JSON.stringify(data.student, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">خطأ: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في الاتصال: ${error.message}</div>`;
+            }
+        }
+        
+        async function testStudentExams() {
+            if (!currentStudentCode) {
+                document.getElementById('examsResult').innerHTML = '<div class="error">يرجى تسجيل الدخول أولاً</div>';
+                return;
+            }
+            
+            const resultDiv = document.getElementById('examsResult');
+            resultDiv.innerHTML = 'جاري جلب الامتحانات...';
+            
+            try {
+                const response = await fetch(`http://localhost:5000/student_exams/${currentStudentCode}`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h3>نتيجة جلب الامتحانات:</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في الاتصال: ${error.message}</div>`;
+            }
+        }
+        
+        async function createTestData() {
+            const resultDiv = document.getElementById('createTestDataResult');
+            resultDiv.innerHTML = 'جاري إنشاء البيانات التجريبية...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/create_test_data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentStudentCode = 'TEST001';
+                    resultDiv.innerHTML = `
+                        <div class="success">✓ تم إنشاء البيانات التجريبية بنجاح</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        <p><strong>يمكنك الآن:</strong></p>
+                        <ul>
+                            <li>تسجيل الدخول بكود: TEST001</li>
+                            <li>رؤية الامتحان التجريبي</li>
+                            <li>حل الامتحان واختبار النظام</li>
+                        </ul>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">خطأ: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في الاتصال: ${error.message}</div>`;
+            }
+        }
+        
+        async function testFullSystem() {
+            const resultDiv = document.getElementById('fullSystemResult');
+            resultDiv.innerHTML = 'جاري اختبار النظام الكامل...';
+            
+            try {
+                // 1. تسجيل الدخول
+                const loginResponse = await fetch('http://localhost:5000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_code: 'TEST001' })
+                });
+                const loginData = await loginResponse.json();
+                
+                if (!loginData.student) {
+                    throw new Error('فشل في تسجيل الدخول');
+                }
+                
+                // 2. جلب الامتحانات
+                const examsResponse = await fetch('http://localhost:5000/student_exams/TEST001');
+                const examsData = await examsResponse.json();
+                
+                // 3. جلب الامتحان المحدد
+                let examId = null;
+                if (examsData.success && examsData.exams_by_part) {
+                    for (const part in examsData.exams_by_part) {
+                        if (examsData.exams_by_part[part].length > 0) {
+                            examId = examsData.exams_by_part[part][0].id;
+                            break;
+                        }
+                    }
+                }
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✓ تم اختبار النظام بنجاح</div>
+                    <h3>نتائج الاختبار:</h3>
+                    <p><strong>تسجيل الدخول:</strong> ✓ نجح</p>
+                    <p><strong>جلب الامتحانات:</strong> ${examsData.success ? '✓ نجح' : '✗ فشل'}</p>
+                    <p><strong>عدد الامتحانات:</strong> ${examsData.success ? Object.values(examsData.exams_by_part).flat().length : 0}</p>
+                    <p><strong>معرف الامتحان:</strong> ${examId || 'غير موجود'}</p>
+                    <h3>بيانات الامتحانات:</h3>
+                    <pre>${JSON.stringify(examsData, null, 2)}</pre>
+                    ${examId ? `<p><a href="exam.html?exam_id=${examId}" target="_blank">🔗 جرب الامتحان الآن</a></p>` : ''}
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في اختبار النظام: ${error.message}</div>`;
+            }
+        }
+        
+        async function createTestExam() {
+            const resultDiv = document.getElementById('createExamResult');
+            resultDiv.innerHTML = 'جاري إنشاء امتحان تجريبي...';
+            
+            const testExam = {
+                exam_name: "امتحان تجريبي",
+                part_id: 1,
+                stage: "ثانوي",
+                grade: "الصف الأول الثانوي",
+                duration_minutes: 30,
+                questions: [
+                    {
+                        text: "ما هو 2 + 2؟",
+                        options: ["3", "4", "5", "6"],
+                        correct: 1
+                    },
+                    {
+                        text: "ما هو لون السماء؟",
+                        options: ["أحمر", "أزرق", "أخضر", "أصفر"],
+                        correct: 1
+                    }
+                ]
+            };
+            
+            try {
+                const response = await fetch('http://localhost:5000/add_exam', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testExam)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">✓ تم إنشاء الامتحان التجريبي بنجاح</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">خطأ: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">خطأ في الاتصال: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

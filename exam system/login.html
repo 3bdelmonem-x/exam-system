@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-header">
+            <header>نورت المنصة</header>
+        </div>
+
+        <div class="input-box">
+            <input type="text" id="studentCode" class="input-field" placeholder="أدخل كود الطالب" autocomplete="off" required>
+        </div>
+
+        <div class="input-submit">
+            <button class="submit-btn" onclick="login()">سجل</button>
+        </div>
+
+        <p id="status" style="text-align: center; margin-top: 10px;"></p>
+    </div>
+
+    <!-- منع F12 والكليك الأيمن -->
+    <script>
+        // منع F12
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع الكليك الأيمن
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع Ctrl+Shift+I و Ctrl+U
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+                e.preventDefault();
+                return false;
+            }
+            if (e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع فحص العناصر
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع Ctrl+A و Ctrl+C و Ctrl+V و Ctrl+X
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && (e.key === 'a' || e.key === 'c' || e.key === 'v' || e.key === 'x')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع السحب والإفلات
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع تحديد النص
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع Ctrl+S لحفظ الصفحة
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع Ctrl+P للطباعة
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع Ctrl+Shift+J لفتح وحدة التحكم
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'J') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع Ctrl+Shift+C لفتح أدوات المطور
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع فحص الكود المصدري
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || 
+                (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+                (e.ctrlKey && e.key === 'U')) {
+                e.preventDefault();
+                alert('هذا الإجراء غير مسموح!');
+                return false;
+            }
+        });
+
+        // منع فتح وحدة التحكم
+        (function() {
+            var devtools = {open: false, orientation: null};
+            setInterval(function() {
+                if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+                    if (!devtools.open) {
+                        devtools.open = true;
+                        window.location.href = 'prank.html';
+                    }
+                } else {
+                    devtools.open = false;
+                }
+            }, 500);
+        })();
+
+        // منع فحص العناصر بالماوس
+        document.addEventListener('mousedown', function(e) {
+            if (e.button === 2) { // الكليك الأيمن
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // منع فحص العناصر باللمس
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+
+    <script>
+   function login() {
+    const code = document.getElementById("studentCode").value.trim();
+    const status = document.getElementById("status");
+    
+    // إفراغ رسالة الخطأ السابقة
+    status.textContent = '';
+    
+    if (!code) {
+        status.style.color = 'red';
+        status.textContent = 'يجب إدخال كود الطالب';
+        return;
+    }
+
+    // التحقق من كود الأدمن المشفر
+    if (code === '156324') {
+        status.style.color = 'green';
+        status.textContent = 'مرحباً بالأدمن!';
+        
+        setTimeout(() => {
+            window.location.href = "admin.html";
+        }, 1000);
+        return;
+    }
+
+    status.style.color = '#333';
+    status.textContent = 'جاري التحقق...';
+
+    fetch('http://127.0.0.1:5000/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ student_code: code })
+    })
+    .then(async response => {
+        // تحقق من حالة الاستجابة أولاً
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'فشل في تسجيل الدخول');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.student) {
+            localStorage.setItem("student", JSON.stringify(data.student));
+            status.style.color = 'green';
+            status.textContent = 'تم تسجيل الدخول بنجاح!';
+            
+            setTimeout(() => {
+                window.location.href = "loged.html";
+            }, 1000);
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        status.style.color = 'red';
+        status.textContent = err.message || 'حدث خطأ في الاتصال بالخادم';
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديم الواجب</title>
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --primary-dark: #1B5E20;
+            --secondary-color: #6c63ff;
+            --secondary-dark: #4e47d2;
+            --accent-color: #FFC107;
+            --danger-color: #d32f2f;
+            --danger-dark: #b71c1c;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --text-light: #666;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .assignment-info {
+            background: linear-gradient(135deg, rgba(255, 248, 225, 0.7), rgba(255, 236, 179, 0.7));
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .assignment-info p {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .assignment-info p span {
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .question h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question h3::before {
+            content: '❓';
+            margin-left: 8px;
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option input {
+            margin-left: 10px;
+        }
+        
+        .option label {
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 20px;
+            transition: var(--transition);
+            width: 100%;
+        }
+        
+        .option label:hover {
+            background-color: rgba(108, 99, 255, 0.1);
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), #144017);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.1), rgba(27, 94, 32, 0.1));
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .result-container h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin: 20px 0;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--secondary-dark));
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .back-btn:hover {
+            background: linear-gradient(135deg, var(--secondary-dark), #3d36b8);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            font-size: 18px;
+        }
+        
+        .error {
+            background: linear-gradient(135deg, rgba(211, 47, 47, 0.1), rgba(183, 28, 28, 0.1));
+            color: var(--danger-color);
+            text-align: center;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+            
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="assignmentTitle">تحميل الواجب...</h1>
+            <p id="assignmentDescription"></p>
+        </div>
+        
+        <div id="loadingIndicator" class="loading">جاري تحميل الواجب...</div>
+        <div id="errorMessage" class="error" style="display: none;"></div>
+        
+        <div id="assignmentInfo" class="assignment-info" style="display: none;">
+            <p>عدد الأسئلة: <span id="questionsCount">0</span></p>
+            <p>الحالة: <span id="assignmentStatus">لم يتم البدء</span></p>
+        </div>
+        
+        <form id="assignmentForm" style="display: none;">
+            <div id="questionsContainer"></div>
+            <button type="submit" class="submit-btn" id="submitBtn">تسليم الواجب</button>
+        </form>
+        
+        <div id="resultContainer" class="result-container">
+            <h2>تم تسليم الواجب بنجاح!</h2>
+            <div class="score" id="finalScore">0%</div>
+            <div class="feedback" id="feedbackMessage"></div>
+            <a href="loged.html" class="back-btn">العودة إلى الصفحة الرئيسية</a>
+        </div>
+    </div>
+
+    <script>
+        // الحصول على معلمة assignment_id من URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const assignmentId = urlParams.get('assignment_id');
+        
+        // عناصر DOM
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const assignmentInfo = document.getElementById('assignmentInfo');
+        const assignmentForm = document.getElementById('assignmentForm');
+        const resultContainer = document.getElementById('resultContainer');
+        const assignmentTitle = document.getElementById('assignmentTitle');
+        const assignmentDescription = document.getElementById('assignmentDescription');
+        const questionsCount = document.getElementById('questionsCount');
+        const assignmentStatus = document.getElementById('assignmentStatus');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const submitBtn = document.getElementById('submitBtn');
+        const finalScore = document.getElementById('finalScore');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        
+        // جلب بيانات الطالب من localStorage
+        function getStudent() {
+            const student = localStorage.getItem("student");
+            if (!student) {
+                alert("الرجاء تسجيل الدخول أولاً.");
+                window.location.href = "login.html";
+                return null;
+            }
+            return JSON.parse(student);
+        }
+        
+        // جلب بيانات الواجب من الخادم
+        async function fetchAssignment() {
+            const student = getStudent();
+            if (!student) return;
+            
+            try {
+                loadingIndicator.style.display = "block";
+                errorMessage.style.display = "none";
+                
+                const response = await fetch(`http://127.0.0.1:5000/assignment/${assignmentId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ في الخادم: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || "حدث خطأ في جلب بيانات الواجب");
+                }
+                
+                return data.assignment;
+            } catch (error) {
+                console.error("Error fetching assignment:", error);
+                errorMessage.textContent = `حدث خطأ: ${error.message}`;
+                errorMessage.style.display = "block";
+                return null;
+            } finally {
+                loadingIndicator.style.display = "none";
+            }
+        }
+        
+        // التحقق من حالة الواجب
+        async function checkAssignmentStatus() {
+            const student = getStudent();
+            if (!student) return;
+            
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/check_assignment_status_get/${student.student_code}/${assignmentId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ في الخادم: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || "حدث خطأ في التحقق من حالة الواجب");
+                }
+                
+                return data;
+            } catch (error) {
+                console.error("Error checking assignment status:", error);
+                return { submitted: false, grade: null };
+            }
+        }
+        
+        // عرض بيانات الواجب
+        function displayAssignment(assignment) {
+            assignmentTitle.textContent = assignment.name;
+            assignmentDescription.textContent = assignment.description || "لا يوجد وصف";
+            questionsCount.textContent = assignment.questions.length;
+            
+            // عرض الأسئلة
+            questionsContainer.innerHTML = "";
+            assignment.questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                let optionsHtml = '';
+                question.options.forEach((option, optIndex) => {
+                    if (option) { // تجاهل الخيارات الفارغة
+                        optionsHtml += `
+                            <div class="option">
+                                <input type="radio" id="q${index}_opt${optIndex}" name="q${index}" value="${optIndex}" required>
+                                <label for="q${index}_opt${optIndex}">${option}</label>
+                            </div>
+                        `;
+                    }
+                });
+                
+                questionDiv.innerHTML = `
+                    <h3>السؤال ${index + 1}: ${question.question_text}</h3>
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionDiv);
+            });
+            
+            assignmentInfo.style.display = "block";
+            assignmentForm.style.display = "block";
+        }
+        
+        
+        // تقديم الواجب
+        async function submitAssignment() {
+            const student = getStudent();
+            if (!student) return;
+            
+            // جمع الإجابات
+            const formData = new FormData(assignmentForm);
+            const answers = [];
+            
+            document.querySelectorAll('.question').forEach((question, index) => {
+                const selectedOption = formData.get(`q${index}`);
+                answers.push(selectedOption ? parseInt(selectedOption) : -1);
+            });
+            
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "جاري التسليم...";
+                
+                const response = await fetch('http://127.0.0.1:5000/submit_assignment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        student_code: student.student_code,
+                        assignment_id: assignmentId,
+                        answers: answers
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`خطأ في الخادم: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || "حدث خطأ في تسليم الواجب");
+                }
+                
+                // عرض النتيجة
+                showResult(data.score, data.correct_answers, data.total_questions);
+            } catch (error) {
+                console.error("Error submitting assignment:", error);
+                alert(`حدث خطأ أثناء تسليم الواجب: ${error.message}`);
+                submitBtn.disabled = false;
+                submitBtn.textContent = "تسليم الواجب";
+            }
+        }
+        
+        // عرض نتيجة الواجب
+        function showResult(score, correctAnswers, totalQuestions) {
+            assignmentForm.style.display = "none";
+            assignmentInfo.style.display = "none";
+            resultContainer.style.display = "block";
+            
+            finalScore.textContent = `${score}%`;
+            
+            // رسالة التقييم بناءً على النتيجة
+            let feedback = "";
+            if (score >= 90) {
+                feedback = "ممتاز! أداء رائع، استمر في هذا التقدم.";
+            } else if (score >= 80) {
+                feedback = "جيد جداً! أداء متميز، ولكن هناك مجال للتحسين.";
+            } else if (score >= 70) {
+                feedback = "جيد! تحتاج إلى مراجعة بعض النقاط.";
+            } else if (score >= 60) {
+                feedback = "مقبول! يجب أن تدرس أكثر لتحسين أدائك.";
+            } else {
+                feedback = "ضعيف! تحتاج إلى بذل جهد أكبر في المذاكرة.";
+            }
+            
+            feedbackMessage.innerHTML = `
+                <p>${feedback}</p>
+                <p>الإجابات الصحيحة: ${correctAnswers} من ${totalQuestions}</p>
+            `;
+        }
+        
+        // تهيئة الصفحة
+        async function initPage() {
+            if (!assignmentId) {
+                errorMessage.textContent = "معرف الواجب غير صحيح.";
+                errorMessage.style.display = "block";
+                return;
+            }
+            
+            const student = getStudent();
+            if (!student) return;
+            
+            // التحقق من حالة الواجب
+            const status = await checkAssignmentStatus();
+            if (status.submitted) {
+                // إذا كان الواجب مقدمًا بالفعل، عرض النتيجة
+                assignmentInfo.style.display = "block";
+                assignmentStatus.textContent = "تم التسليم";
+                assignmentForm.style.display = "none";
+                resultContainer.style.display = "block";
+                
+                if (status.grade !== null) {
+                    finalScore.textContent = `${status.grade}%`;
+                    feedbackMessage.textContent = "لقد قمت بتسليم هذا الواجب مسبقًا.";
+                } else {
+                    finalScore.textContent = "بانتظار التصحيح";
+                    feedbackMessage.textContent = "لقد قمت بتسليم هذا الواجب وهو بانتظار التصحيح.";
+                }
+                
+                loadingIndicator.style.display = "none";
+                return;
+            }
+            
+            // جلب بيانات الواجب
+            const assignment = await fetchAssignment();
+            if (assignment) {
+                displayAssignment(assignment);
+            }
+        }
+        
+        // إضافة مستمع حدث لتسليم النموذج
+        assignmentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (confirm("هل أنت متأكد أنك تريد تسليم الواجب؟ لا يمكنك تعديل إجاباتك بعد التسليم.")) {
+                submitAssignment();
+            }
+        });
+        
+        
+        // منع فتح أدوات المطور
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || 
+                (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                (e.ctrlKey && e.shiftKey && e.key === 'J') ||
+                (e.ctrlKey && e.key === 'U')) {
+                e.preventDefault();
+                window.location.href = 'prank.html';
+                return false;
+            }
+        });
+
+        // منع الكليك الأيمن
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع فتح وحدة التحكم
+        (function() {
+            var devtools = {open: false};
+            setInterval(function() {
+                if (window.outerHeight - window.innerHeight > 200 || window.outerWidth - window.innerWidth > 200) {
+                    if (!devtools.open) {
+                        devtools.open = true;
+                        window.location.href = 'prank.html';
+                    }
+                } else {
+                    devtools.open = false;
+                }
+            }, 500);
+        })();
+        
+        // بدء التحميل عند فتح الصفحة
+        window.onload = initPage;
+    </script>
+</body>
+</html>

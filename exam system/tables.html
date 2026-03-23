@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جداول قاعدة البيانات</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f8f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #2E7D32;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2E7D32;
+        }
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .table-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1976D2;
+        }
+        .row-count {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+        }
+        .column-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .column-item {
+            padding: 8px 10px;
+            margin: 6px 0;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border-left: 4px solid #4CAF50;
+        }
+        .column-name {
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        .column-type {
+            color: #757575;
+            font-size: 0.9em;
+            margin-top: 3px;
+        }
+        .refresh-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 12px 25px;
+            background: #2E7D32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .refresh-btn:hover {
+            background: #1B5E20;
+        }
+        .loading {
+            text-align: center;
+            font-size: 18px;
+            margin: 40px 0;
+            color: #666;
+        }
+        .error {
+            text-align: center;
+            color: #D32F2F;
+            padding: 20px;
+            background: #FFEBEE;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>جداول قاعدة البيانات - نظام الكورسات</h1>
+        <button class="refresh-btn" onclick="loadTables()">⟳ تحديث البيانات</button>
+        <div id="tables-container" class="tables-grid">
+            <div class="loading">جاري تحميل الجداول...</div>
+        </div>
+    </div>
+
+    <script>
+        // دالة لجلب بيانات الجداول من الخادم
+        async function loadTables() {
+            const container = document.getElementById('tables-container');
+            container.innerHTML = '<div class="loading">جاري تحميل الجداول...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:5000/get_tables');
+                const data = await response.json();
+                
+                if (data.success && data.tables.length > 0) {
+                    let html = '';
+                    
+                    data.tables.forEach(table => {
+                        html += `
+                        <div class="table-card">
+                            <div class="table-header">
+                                <div class="table-name">${table.name}</div>
+                                <div class="row-count">${table.row_count} صف</div>
+                            </div>
+                            <div class="column-list">
+                                ${table.columns.map(col => `
+                                    <div class="column-item">
+                                        <div class="column-name">${col.Field}</div>
+                                        <div class="column-type">${col.Type} ${col.Null === 'NO' ? '(مطلوب)' : ''} ${col.Key === 'PRI' ? '🔑' : col.Key === 'MUL' ? '🔗' : ''}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>`;
+                    });
+                    
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div class="error">لا توجد جداول في قاعدة البيانات</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="error">خطأ في تحميل الجداول: ' + error.message + '</div>';
+            }
+        }
+
+        // تحميل الجداول عند فتح الصفحة
+        window.onload = loadTables;
+    </script>
+</body>
+</html>

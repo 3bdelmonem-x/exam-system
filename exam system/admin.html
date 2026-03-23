@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة الكورسات والطلاب والامتحانات</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --primary-dark: #2980b9;
+      --secondary: #2ecc71;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gray: #7f8c8d;
+      --light-gray: #bdc3c7;
+      --white: #ffffff;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      direction: rtl;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+      color: var(--dark);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1, h2, h3, h4 {
+      color: var(--dark);
+      margin-bottom: 20px;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--primary);
+      font-size: 2.2rem;
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 50%;
+      transform: translateX(50%);
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+    
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--primary);
+      background: var(--white);
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+      overflow: hidden;
+    }
+    
+    .tab {
+      padding: 15px 25px;
+      background-color: var(--light);
+      cursor: pointer;
+      margin-left: 2px;
+      transition: var(--transition);
+      font-weight: bold;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .tab:hover {
+      background-color: #dfe6e9;
+    }
+    
+    .tab.active {
+      background-color: var(--primary);
+      color: var(--white);
+    }
+    
+    .tab-content {
+      display: none;
+      background-color: var(--white);
+      padding: 25px;
+      border-radius: 0 0 var(--border-radius) var(--border-radius);
+      box-shadow: var(--box-shadow);
+      animation: fadeIn 0.5s;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    form {
+      margin-bottom: 30px;
+      background: var(--white);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--light-gray);
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      box-sizing: border-box;
+      transition: var(--transition);
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    button {
+      background-color: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 12px 25px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    button:disabled {
+      background-color: var(--light-gray);
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-danger {
+      background-color: var(--danger);
+    }
+    
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+    
+    .btn-success {
+      background-color: var(--secondary);
+    }
+    
+    .btn-success:hover {
+      background-color: #27ae60;
+    }
+    
+    .btn-warning {
+      background-color: var(--warning);
+    }
+    
+    .btn-warning:hover {
+      background-color: #e67e22;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: var(--white);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--box-shadow);
+    }
+    
+    th, td {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid var(--light);
+    }
+    
+    th {
+      background-color: var(--primary);
+      color: var(--white);
+      font-weight: 600;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    
+    tr:hover {
+      background-color: #e8f4fc;
+    }
+    
+    .action-btn {
+      padding: 8px 12px;
+      margin: 0 3px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .youtube-thumbnail {
+      width: 160px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .youtube-thumbnail:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .filter-container {
+      background-color: var(--white);
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .filter-group label {
+      margin-bottom: 8px;
+    }
+    
+    .alert {
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: var(--border-radius);
+      font-weight: 500;
+    }
+    
+    .alert-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .alert-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: var(--white);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .grade-checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 10px;
+    }
+    
+    .grade-checkbox {
+      display: flex;
+      align-items: center;
+      background: var(--light);
+      padding: 8px 15px;
+      border-radius: 20px;
+    }
+    
+    .grade-checkbox input {
+      width: auto;
+      margin-left: 8px;
+    }
+
+    /* أنماط قسم الامتحانات والواجبات */
+    .question-container {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--box-shadow);
+    }
+    
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--light);
+    }
+    
+    .question-title {
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--dark);
+    }
+    
+    .remove-question {
+      background-color: var(--danger);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .option-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    
+    .option-item input[type="text"] {
+      flex: 1;
+      margin: 0;
+    }
+    
+    .option-item input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+    
+    .add-option {
+      background-color: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    
+    .add-question {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      margin-top: 20px;
+      display: block;
+      width: 100%;
+      font-size: 16px;
+      justify-content: center;
+    }
+
+    /* أنماط القوائم */
+    .exam-list, .assignment-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    
+    .exam-item, .assignment-item {
+      background-color: var(--white);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      box-shadow: var(--box-shadow);
+      transition: var(--transition);
+      border-left: 4px solid var(--primary);
+    }
+    
+    .exam-item:hover, .assignment-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    }
+    
+    .exam-header, .assignment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--light);
+    }
+    
+    .exam-meta, .assignment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      color: var(--gray);
+      font-size: 14px;
+    }
+    
+    .exam-meta i, .assignment-meta i {
+      margin-left: 5px;
+      color: var(--primary);
+    }
+    
+    .exam-actions, .assignment-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .badge {
+      background: var(--primary);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: 600;
+    }
+    
+    .no-data-message {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--white);
+      border-radius: var(--border-radius);
+      color: var(--gray);
+      box-shadow: var(--box-shadow);
+      grid-column: 1 / -1;
+    }
+    
+    .no-data-message i {
+      font-size: 3.5em;
+      color: var(--light-gray);
+      margin-bottom: 15px;
+    }
+    
+    .no-data-message p {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+
+    /* أنماط البحث والتصفية */
+    .search-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding: 20px;
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+    
+    .search-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .search-group label {
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* أنماط الاستجابة للشاشات المختلفة */
+    @media (max-width: 992px) {
+      .exam-list, .assignment-list {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      }
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+        font-size: 14px;
+      }
+      
+      .container {
+        width: 100%;
+        padding: 0;
+      }
+      
+      h1 {
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+      
+      h2 {
+        font-size: 20px;
+      }
+      
+      .tabs {
+        flex-wrap: wrap;
+      }
+      
+      .tab {
+        padding: 12px 15px;
+        margin-bottom: 0;
+        font-size: 14px;
+        flex: 1;
+        justify-content: center;
+      }
+      
+      .tab-content {
+        padding: 20px 15px;
+      }
+      
+      .filter-container, .search-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .filter-group, .search-group {
+        width: 100%;
+      }
+      
+      .exam-list, .assignment-list {
+        grid-template-columns: 1fr;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+      
+      /* تعديل الجداول للعرض على الجوال */
+      #studentsTable thead, #coursesTable thead {
+        display: none;
+      }
+      
+      #studentsTable tr, #coursesTable tr {
+        display: block;
+        margin-bottom: 15px;
+        border: 1px solid var(--light);
+        border-radius: var(--border-radius);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      }
+      
+      #studentsTable td, #coursesTable td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--light);
+      }
+      
+      #studentsTable td:before, #coursesTable td:before {
+        content: attr(data-label);
+        font-weight: bold;
+        margin-left: 10px;
+      }
+      
+      #studentsTable td:last-child, #coursesTable td:last-child {
+        border-bottom: none;
+      }
+      
+      input, select, textarea {
+        padding: 10px;
+        font-size: 14px;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      body {
+        font-size: 13px;
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 22px;
+      }
+      
+      h2 {
+        font-size: 18px;
+      }
+      
+      .tab {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      
+      .exam-item, .assignment-item {
+        padding: 15px;
+      }
+      
+      .exam-meta, .assignment-meta {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .exam-actions, .assignment-actions {
+        flex-direction: column;
+      }
+      
+      .exam-actions button, .assignment-actions button {
+        width: 100%;
+      }
+    }
+
+    /* أنماط إضافية للعناصر التفاعلية */
+    .card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--box-shadow);
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .card-body {
+      color: var(--gray);
+    }
+    
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .divider {
+      height: 1px;
+      background: var(--light);
+      margin: 25px 0;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .mb-20 {
+      margin-bottom: 20px;
+    }
+    
+    .mt-20 {
+      margin-top: 20px;
+    }
+    
+    .d-flex {
+      display: flex;
+    }
+    
+    .align-center {
+      align-items: center;
+    }
+    
+    .justify-between {
+      justify-content: space-between;
+    }
+    
+    .w-100 {
+      width: 100%;
+    }
+
+    /* أنماط خاصة للواجبات */
+    .assignment-item {
+      border-left-color: var(--secondary);
+    }
+    
+    .assignment-badge {
+      background: var(--secondary);
+    }
+    /* تحسينات للواجبات */
+.assignment-item {
+  transition: all 0.3s ease;
+  border-left: 4px solid var(--secondary);
+}
+
+.assignment-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.assignment-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.assignment-actions button {
+  padding: 8px 15px;
+  font-size: 14px;
+}
+
+.loading-spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 20px auto;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--gray);
+}
+
+.no-data i {
+  font-size: 48px;
+  margin-bottom: 15px;
+  color: var(--light-gray);
+}
+
+.error-alert {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 15px;
+  border-radius: var(--border-radius);
+  text-align: center;
+}
+/* تحسينات لعرض الواجبات */
+.assignment-item {
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  box-shadow: var(--box-shadow);
+  transition: var(--transition);
+  border-left: 4px solid var(--secondary);
+  margin-bottom: 20px;
+}
+
+.assignment-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.assignment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--light);
+}
+
+.assignment-header h3 {
+  margin: 0;
+  color: var(--dark);
+  font-size: 1.2rem;
+}
+
+.assignment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.assignment-meta span {
+  display: flex;
+  align-items: center;
+  background: var(--light);
+  padding: 5px 10px;
+  border-radius: 15px;
+}
+
+.assignment-meta i {
+  margin-left: 5px;
+  color: var(--primary);
+}
+
+.assignment-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.no-data-message {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--white);
+  border-radius: var(--border-radius);
+  color: var(--gray);
+  box-shadow: var(--box-shadow);
+  grid-column: 1 / -1;
+}
+
+.no-data-message i {
+  font-size: 3.5em;
+  color: var(--light-gray);
+  margin-bottom: 15px;
+}
+
+.no-data-message p {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+/* أنماط جديدة للتبويبات الإضافية */
+.additional-tabs {
+  display: flex;
+  margin-bottom: 20px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.additional-tab {
+  padding: 12px 20px;
+  background-color: var(--light);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.additional-tab:hover {
+  background-color: #dfe6e9;
+}
+
+.additional-tab.active {
+  background-color: var(--warning);
+  color: var(--white);
+}
+
+/* أنماط عرض الدرجات */
+.grade-item {
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  margin-bottom: 15px;
+  box-shadow: var(--box-shadow);
+  border-left: 4px solid var(--warning);
+}
+
+.grade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--light);
+}
+
+.grade-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.grade-meta span {
+  display: flex;
+  align-items: center;
+  background: var(--light);
+  padding: 5px 10px;
+  border-radius: 15px;
+}
+
+.grade-meta i {
+  margin-left: 5px;
+  color: var(--primary);
+}
+
+/* تحسينات البحث */
+.search-input {
+  position: relative;
+}
+
+.search-input i {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray);
+}
+
+.search-input input {
+  padding-left: 40px;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-graduation-cap"></i> نظام إدارة الكورسات والطلاب والامتحانات</h1>
+    
+    <!-- التبويبات الإضافية للدرجات والواجبات -->
+    <div class="additional-tabs">
+      <div class="additional-tab" onclick="openAdditionalTab('grades')">
+        <i class="fas fa-chart-bar"></i> عرض الدرجات
+      </div>
+      <div class="additional-tab" onclick="openAdditionalTab('assignments-grades')">
+        <i class="fas fa-tasks"></i> عرض درجات الواجبات
+      </div>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="openTab('students')"><i class="fas fa-users"></i> إدارة الطلاب</div>
+      <div class="tab" onclick="openTab('courses')"><i class="fas fa-book"></i> إدارة الكورسات</div>
+      <div class="tab" onclick="openTab('exams')"><i class="fas fa-file-alt"></i> إدارة الامتحانات</div>
+      <div class="tab" onclick="openTab('assignments')"><i class="fas fa-tasks"></i> إدارة الوجبات</div>
+    </div>
+    
+    <!-- قسم إدارة الطلاب -->
+    <div id="students" class="tab-content active">
+      <h2><i class="fas fa-user-plus"></i> إضافة طالب جديد</h2>
+      <form id="addStudentForm">
+        <div class="form-group">
+          <label for="student_code"><i class="fas fa-id-card"></i> كود الطالب:</label>
+          <input type="text" id="student_code" name="student_code" placeholder="أدخل كود الطالب" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="full_name"><i class="fas fa-user"></i> الاسم بالكامل:</label>
+          <input type="text" id="full_name" name="full_name" placeholder="أدخل الاسم بالكامل" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="stage"><i class="fas fa-graduation-cap"></i> المرحلة الدراسية:</label>
+          <select id="stage" name="stage" required onchange="updateGradeOptions(this.value)">
+            <option value="">-- اختر المرحلة --</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="gradeGroup" style="display:none;">
+          <label for="grade"><i class="fas fa-layer-group"></i> الصف:</label>
+          <select id="grade" name="grade" required>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="age"><i class="fas fa-birthday-cake"></i> العمر:</label>
+          <input type="number" id="age" name="age" placeholder="أدخل العمر" required min="6" max="30">
+        </div>
+        
+        <div class="form-group">
+          <label for="email"><i class="fas fa-envelope"></i> البريد الإلكتروني:</label>
+          <input type="email" id="email" name="email" placeholder="أدخل البريد الإلكتروني" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="phone"><i class="fas fa-phone"></i> رقم الهاتف:</label>
+          <input type="tel" id="phone" name="phone" placeholder="أدخل رقم الهاتف" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="guardian_name"><i class="fas fa-user-friends"></i> اسم ولي الأمر:</label>
+          <input type="text" id="guardian_name" name="guardian_name" placeholder="أدخل اسم ولي الأمر" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="guardian_phone"><i class="fas fa-phone-alt"></i> رقم ولي الأمر:</label>
+          <input type="tel" id="guardian_phone" name="guardian_phone" placeholder="أدخل رقم ولي الأمر" required>
+        </div>
+        
+        <button type="submit" id="addStudentBtn"><i class="fas fa-plus-circle"></i> إضافة الطالب</button>
+      </form>
+      
+      <div class="divider"></div>
+      
+      <h2><i class="fas fa-list"></i> قائمة الطلاب</h2>
+      
+      <!-- محرك البحث والتصفية للطلاب -->
+      <div class="search-container">
+        <div class="search-group">
+          <label>البحث بالاسم أو الكود:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="studentSearchInput" placeholder="ابحث باسم الطالب أو الكود...">
+          </div>
+        </div>
+        <div class="search-group">
+          <label>المرحلة:</label>
+          <select id="filterStudentStage" onchange="updateFilterStudentGradeOptions(this.value); filterStudents()">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        <div class="search-group" id="filterStudentGradeGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="filterStudentGrade" onchange="filterStudents()">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+      </div>
+      
+      <div id="studentsAlert" class="alert" style="display:none;"></div>
+      <table id="studentsTable">
+        <thead>
+          <tr>
+            <th>كود الطالب</th>
+            <th>الاسم</th>
+            <th>المرحلة</th>
+            <th>الصف</th>
+            <th>العمر</th>
+            <th>الإيميل</th>
+            <th>الهاتف</th>
+            <th>ولي الأمر</th>
+            <th>رقم ولي الأمر</th>
+            <th>تعديل</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    
+    <!-- قسم إدارة الكورسات -->
+    <div id="courses" class="tab-content">
+      <h2><i class="fas fa-plus-circle"></i> إضافة كورس جديد</h2>
+      <form id="addCourseForm">
+        <div class="form-group">
+          <label for="course_name"><i class="fas fa-book"></i> اسم الكورس:</label>
+          <input type="text" id="course_name" name="course_name" placeholder="أدخل اسم الكورس" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="stage"><i class="fas fa-graduation-cap"></i> المرحلة:</label>
+          <select id="course_stage" name="stage" required onchange="updateCourseGradeOptions(this.value)">
+            <option value="">-- اختر المرحلة --</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="courseGradeGroup" style="display:none;">
+          <label><i class="fas fa-layer-group"></i> الصفوف المحددة:</label>
+          <div id="gradeCheckboxes" class="grade-checkboxes">
+            <!-- سيتم تعبئته ديناميكياً -->
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="part_id"><i class="fas fa-calendar"></i> الشهر:</label>
+          <select id="part_id" name="part_id" required>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="youtube_url"><i class="fab fa-youtube"></i> رابط اليوتيوب:</label>
+          <input type="url" id="youtube_url" name="youtube_url" placeholder="أدخل رابط اليوتيوب" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="description"><i class="fas fa-align-left"></i> وصف الكورس:</label>
+          <textarea id="description" name="description" placeholder="أدخل وصف الكورس"></textarea>
+        </div>
+        
+        <button type="submit" id="addCourseBtn"><i class="fas fa-plus-circle"></i> إضافة الكورس</button>
+      </form>
+      
+      <div class="filter-container">
+        <div class="filter-group">
+          <label>البحث بالاسم:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="courseSearchInput" placeholder="ابحث باسم الكورس...">
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>المرحلة:</label>
+          <select id="filterStage" onchange="updateFilterGradeOptions(this.value); filterCourses()">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="filter-group" id="filterGradeGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="filterGrade" onchange="filterCourses()">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>الشهر:</label>
+          <select id="filterPart" onchange="filterCourses()">
+            <option value="all">جميع الأشهر</option>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+      </div>
+      
+      <h2><i class="fas fa-list"></i> قائمة الكورسات</h2>
+      <div id="coursesAlert" class="alert" style="display:none;"></div>
+      <table id="coursesTable">
+        <thead>
+          <tr>
+            <th>اسم الكورس</th>
+            <th>المرحلة</th>
+            <th>الصف</th>
+            <th>الشهر</th>
+            <th>معاينة</th>
+            <th>الوصف</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    
+    <!-- قسم إدارة الامتحانات -->
+    <div id="exams" class="tab-content">
+      <h2><i class="fas fa-plus-circle"></i> إنشاء امتحان جديد</h2>
+      <form id="examForm">
+        <div class="form-group">
+          <label for="exam_name"><i class="fas fa-file-alt"></i> اسم الامتحان:</label>
+          <input type="text" id="exam_name" name="exam_name" placeholder="أدخل اسم الامتحان" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="exam_part"><i class="fas fa-calendar"></i> الشهر:</label>
+          <select id="exam_part" name="part_id" required>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="exam_stage"><i class="fas fa-graduation-cap"></i> المرحلة:</label>
+          <select id="exam_stage" name="stage" required onchange="updateExamGradeOptions(this.value)">
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="examGradeGroup" style="display:none;">
+          <label for="exam_grade"><i class="fas fa-layer-group"></i> الصف:</label>
+          <select id="exam_grade" name="grade">
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="duration_minutes"><i class="fas fa-clock"></i> مدة الامتحان (دقائق):</label>
+          <input type="number" id="duration_minutes" name="duration_minutes" min="1" max="180" value="30" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="question_count"><i class="fas fa-question-circle"></i> عدد الأسئلة:</label>
+          <input type="number" id="question_count" name="question_count" min="1" max="50" value="10" required>
+        </div>
+        
+        <div id="questionsContainer">
+          <!-- سيتم إضافة الأسئلة هنا ديناميكياً -->
+        </div>
+        
+        <button type="button" id="generateQuestionsBtn" class="add-question"><i class="fas fa-magic"></i> إنشاء نموذج الأسئلة</button>
+        <button type="submit" id="saveExamBtn" style="display:none;"><i class="fas fa-save"></i> حفظ الامتحان</button>
+      </form>
+      
+      <div class="divider"></div>
+      
+      <h2><i class="fas fa-list"></i> قائمة الامتحانات</h2>
+      <div class="search-container">
+        <div class="search-group">
+          <label>البحث بالاسم:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="examSearchInput" placeholder="ابحث باسم الامتحان...">
+          </div>
+        </div>
+        <div class="search-group">
+          <label>الشهر:</label>
+          <select id="examPartFilter">
+            <option value="all">جميع الأشهر</option>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <label>المرحلة:</label>
+          <select id="examStageFilter" onchange="updateExamFilterGradeOptions(this.value)">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        <div class="search-group" id="examFilterGradeGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="examFilterGrade">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+      </div>
+      
+      <div id="examsList" class="exam-list">
+        <!-- سيتم عرض الامتحانات هنا ديناميكياً -->
+      </div>
+    </div>
+    
+    <!-- قسم إدارة الوجبات -->
+    <div id="assignments" class="tab-content">
+      <h2><i class="fas fa-plus-circle"></i> إنشاء وجبة جديدة</h2>
+      <form id="assignmentForm">
+        <div class="form-group">
+          <label for="assignment_name"><i class="fas fa-tasks"></i> اسم الوجبة:</label>
+          <input type="text" id="assignment_name" name="assignment_name" placeholder="أدخل اسم الوجبة" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="assignment_part"><i class="fas fa-calendar"></i> الشهر:</label>
+          <select id="assignment_part" name="part_id" required>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="assignment_stage"><i class="fas fa-graduation-cap"></i> المرحلة:</label>
+          <select id="assignment_stage" name="stage" required onchange="updateAssignmentGradeOptions(this.value)">
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="assignmentGradeGroup" style="display:none;">
+          <label for="assignment_grade"><i class="fas fa-layer-group"></i> الصف:</label>
+          <select id="assignment_grade" name="grade">
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="assignment_description"><i class="fas fa-align-left"></i> وصف الوجبة:</label>
+          <textarea id="assignment_description" name="description" placeholder="أدخل وصف الوجبة"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="assignment_question_count"><i class="fas fa-question-circle"></i> عدد الأسئلة:</label>
+          <input type="number" id="assignment_question_count" name="question_count" min="1" max="50" value="5" required>
+        </div>
+        
+        <div id="assignmentQuestionsContainer"></div>
+        
+        <button type="button" id="generateAssignmentQuestionsBtn"><i class="fas fa-magic"></i> إنشاء نموذج الأسئلة</button>
+        <button type="submit" id="saveAssignmentBtn" style="display:none;"><i class="fas fa-save"></i> حفظ الوجبة</button>
+      </form>
+      
+      <div class="divider"></div>
+      
+      <h2><i class="fas fa-list"></i> قائمة الوجبات</h2>
+      <div class="search-container">
+        <div class="search-group">
+          <label>البحث بالاسم:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="assignmentSearchInput" placeholder="ابحث باسم الوجبة...">
+          </div>
+        </div>
+        <div class="search-group">
+          <label>الشهر:</label>
+          <select id="filterAssignmentPart" onchange="filterAssignments()">
+            <option value="all">جميع الأشهر</option>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <label>المرحلة:</label>
+          <select id="filterAssignmentStage" onchange="updateFilterAssignmentGradeOptions(this.value); filterAssignments()">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        <div class="search-group" id="filterAssignmentGradeGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="filterAssignmentGrade" onchange="filterAssignments()">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+      </div>
+      
+      <div id="assignmentsList" class="assignment-list">
+        <!-- سيتم عرض الوجبات هنا ديناميكياً -->
+      </div>
+    </div>
+    
+    <!-- قسم عرض الدرجات -->
+    <div id="grades" class="tab-content" style="display:none;">
+      <h2><i class="fas fa-chart-bar"></i> عرض درجات الطلاب في الامتحانات</h2>
+      
+      <div class="filter-container">
+        <div class="filter-group">
+          <label>المرحلة:</label>
+          <select id="gradeStageFilter" onchange="updateGradeClassOptions(this.value); loadExamGrades()">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="filter-group" id="gradeClassGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="gradeClassFilter" onchange="loadExamGrades()">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>الشهر:</label>
+          <select id="gradePartFilter" onchange="loadExamGrades()">
+            <option value="all">جميع الأشهر</option>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>البحث بالاسم:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="gradeSearchInput" placeholder="ابحث باسم الطالب..." oninput="filterGradeResults()">
+          </div>
+        </div>
+      </div>
+      
+      <div id="gradesList" class="grade-list">
+        <!-- سيتم عرض الدرجات هنا ديناميكياً -->
+      </div>
+    </div>
+    
+    <!-- قسم عرض درجات الواجبات -->
+    <div id="assignments-grades" class="tab-content" style="display:none;">
+      <h2><i class="fas fa-tasks"></i> عرض درجات الطلاب في الواجبات</h2>
+      
+      <div class="filter-container">
+        <div class="filter-group">
+          <label>المرحلة:</label>
+          <select id="assignmentGradeStageFilter" onchange="updateAssignmentGradeClassOptions(this.value); loadAssignmentGrades()">
+            <option value="all">جميع المراحل</option>
+            <option value="ابتدائي">ابتدائي</option>
+            <option value="اعدادي">اعدادي</option>
+            <option value="ثانوي">ثانوي</option>
+          </select>
+        </div>
+        
+        <div class="filter-group" id="assignmentGradeClassGroup" style="display:none;">
+          <label>الصف:</label>
+          <select id="assignmentGradeClassFilter" onchange="loadAssignmentGrades()">
+            <option value="all">جميع الصفوف</option>
+            <!-- سيتم تعبئته ديناميكياً -->
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>الشهر:</label>
+          <select id="assignmentGradePartFilter" onchange="loadAssignmentGrades()">
+            <option value="all">جميع الأشهر</option>
+            <option value="1">الشهر الأول</option>
+            <option value="2">الشهر الثاني</option>
+            <option value="3">الشهر الثالث</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label>البحث بالاسم:</label>
+          <div class="search-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="assignmentGradeSearchInput" placeholder="ابحث باسم الطالب..." oninput="filterAssignmentGradeResults()">
+          </div>
+        </div>
+      </div>
+      
+      <div id="assignmentGradesList" class="grade-list">
+        <!-- سيتم عرض درجات الواجبات هنا ديناميكياً -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:5000";
+    let allStudents = [];
+    let allCourses = [];
+    let allExams = [];
+    let allAssignments = [];
+    let allExamGrades = [];
+    let allAssignmentGrades = [];
+    let studentTempData = {};
+    let courseTempData = {};
+    
+    // ============== وظائف عامة ==============
+    function showAlert(elementId, message, isSuccess = true) {
+      const alertElement = document.getElementById(elementId);
+      alertElement.textContent = message;
+      alertElement.className = `alert ${isSuccess ? 'alert-success' : 'alert-error'}`;
+      alertElement.style.display = 'block';
+      
+      setTimeout(() => {
+        alertElement.style.display = 'none';
+      }, 5000);
+    }
+
+    function setLoading(button, isLoading) {
+      if (isLoading) {
+        button.innerHTML = `<span class="loading"></span> ${button.textContent}`;
+        button.disabled = true;
+      } else {
+        button.querySelector('.loading')?.remove();
+        button.disabled = false;
+      }
+    }
+
+    // ============== وظائف التبويب ==============
+    function openTab(tabName) {
+      // إخفاء جميع المحتويات
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      
+      // إخفاء التبويبات الإضافية
+      document.getElementById('grades').style.display = 'none';
+      document.getElementById('assignments-grades').style.display = 'none';
+      
+      // إلغاء تنشيط جميع الألسنة
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      document.querySelectorAll('.additional-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // تنشيط التبويب والمحتوى المحدد
+      document.getElementById(tabName).classList.add('active');
+      document.getElementById(tabName).style.display = 'block';
+      document.querySelector(`.tab[onclick="openTab('${tabName}')"]`).classList.add('active');
+      
+      // تحميل المحتوى المناسب عند فتح التبويب
+      if (tabName === 'students') loadStudents();
+      if (tabName === 'courses') loadCourses();
+      if (tabName === 'exams') loadExams();
+      if (tabName === 'assignments') loadAssignments();
+    }
+
+    function openAdditionalTab(tabName) {
+      // إخفاء جميع المحتويات
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      
+      // إلغاء تنشيط جميع الألسنة
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      document.querySelectorAll('.additional-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // تنشيط التبويب والمحتوى المحدد
+      document.getElementById(tabName).style.display = 'block';
+      document.querySelector(`.additional-tab[onclick="openAdditionalTab('${tabName}')"]`).classList.add('active');
+      
+      // تحميل المحتوى المناسب عند فتح التبويب
+      if (tabName === 'grades') loadExamGrades();
+      if (tabName === 'assignments-grades') loadAssignmentGrades();
+    }
+
+    // ============== وظائف الطلاب ==============
+    function updateGradeOptions(stage) {
+      const gradeSelect = document.getElementById('grade');
+      const gradeGroup = document.getElementById('gradeGroup');
+      
+      gradeSelect.innerHTML = '';
+      gradeGroup.style.display = 'none';
+      
+      if (!stage) return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function updateFilterStudentGradeOptions(stage) {
+      const gradeSelect = document.getElementById('filterStudentGrade');
+      const gradeGroup = document.getElementById('filterStudentGradeGroup');
+      
+      gradeSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      gradeGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function filterStudents() {
+      const searchText = document.getElementById('studentSearchInput').value.toLowerCase();
+      const stageFilter = document.getElementById('filterStudentStage').value;
+      const gradeFilter = document.getElementById('filterStudentGrade')?.value || 'all';
+      
+      const filteredStudents = allStudents.filter(student => {
+        const nameMatch = student.full_name?.toLowerCase().includes(searchText) || 
+                         student.student_code?.toLowerCase().includes(searchText);
+        const stageMatch = stageFilter === 'all' || student.stage === stageFilter;
+        const gradeMatch = gradeFilter === 'all' || student.grade === gradeFilter;
+        
+        return nameMatch && stageMatch && gradeMatch;
+      });
+
+      renderStudentsTable(filteredStudents);
+    }
+
+    async function loadStudents() {
+      try {
+        const response = await fetch(`${API_BASE}/students`);
+        if (!response.ok) throw new Error('فشل في جلب بيانات الطلاب');
+        
+        allStudents = await response.json();
+        renderStudentsTable(allStudents);
+        
+        // إضافة أحداث البحث
+        document.getElementById('studentSearchInput').addEventListener('input', filterStudents);
+        document.getElementById('filterStudentStage').addEventListener('change', filterStudents);
+        document.getElementById('filterStudentGrade').addEventListener('change', filterStudents);
+        
+      } catch (error) {
+        console.error('Error loading students:', error);
+        showAlert('studentsAlert', 'حدث خطأ أثناء تحميل بيانات الطلاب: ' + error.message, false);
+      }
+    }
+
+    function renderStudentsTable(students = allStudents) {
+      const tbody = document.querySelector("#studentsTable tbody");
+      tbody.innerHTML = "";
+
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11">لا يوجد طلاب مسجلين</td></tr>`;
+        return;
+      }
+
+      students.forEach(student => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${student.student_code}</td>
+          <td><input type="text" value="${student.full_name || ''}" onchange="updateStudentField(${student.id}, 'full_name', this.value)"></td>
+          <td>
+            <select onchange="updateStudentField(${student.id}, 'stage', this.value); updateStudentGradeOptions(${student.id}, this.value)">
+              <option value="ابتدائي" ${student.stage === 'ابتدائي' ? 'selected' : ''}>ابتدائي</option>
+              <option value="اعدادي" ${student.stage === 'اعدادي' ? 'selected' : ''}>اعدادي</option>
+              <option value="ثانوي" ${student.stage === 'ثانوي' ? 'selected' : ''}>ثانوي</option>
+            </select>
+          </td>
+          <td id="gradeCell${student.id}">
+            <select onchange="updateStudentField(${student.id}, 'grade', this.value)">
+              ${getGradeOptions(student.stage, student.grade)}
+            </select>
+          </td>
+          <td><input type="number" value="${student.age || ''}" onchange="updateStudentField(${student.id}, 'age', this.value)" min="6" max="30"></td>
+          <td><input type="email" value="${student.email || ''}" onchange="updateStudentField(${student.id}, 'email', this.value)"></td>
+          <td><input type="tel" value="${student.phone || ''}" onchange="updateStudentField(${student.id}, 'phone', this.value)"></td>
+          <td><input type="text" value="${student.guardian_name || ''}" onchange="updateStudentField(${student.id}, 'guardian_name', this.value)"></td>
+          <td><input type="tel" value="${student.guardian_phone || ''}" onchange="updateStudentField(${student.id}, 'guardian_phone', this.value)"></td>
+          <td><button class="action-btn edit-btn" onclick="saveStudentChanges(${student.id}, this)">حفظ</button></td>
+          <td><button class="action-btn delete-btn" onclick="deleteStudent(${student.id}, this)">حذف</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function getGradeOptions(stage, currentGrade) {
+      let options = '';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          options += `<option value="${grade}" ${grade === currentGrade ? 'selected' : ''}>${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          options += `<option value="${grade}" ${grade === currentGrade ? 'selected' : ''}>${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          options += `<option value="${grade}" ${grade === currentGrade ? 'selected' : ''}>${grade}</option>`;
+        });
+      }
+      
+      return options;
+    }
+
+    function updateStudentGradeOptions(studentId, stage) {
+      const gradeCell = document.getElementById(`gradeCell${studentId}`);
+      const currentGrade = studentTempData[studentId]?.grade || 
+                         allStudents.find(s => s.id === studentId)?.grade;
+      
+      gradeCell.innerHTML = `
+        <select onchange="updateStudentField(${studentId}, 'grade', this.value)">
+          ${getGradeOptions(stage, currentGrade)}
+        </select>
+      `;
+    }
+
+    function updateStudentField(id, field, value) {
+      if (!studentTempData[id]) {
+        const student = allStudents.find(s => s.id === id);
+        studentTempData[id] = { ...student };
+      }
+      studentTempData[id][field] = value;
+      
+      if (field === 'stage') {
+        updateStudentGradeOptions(id, value);
+      }
+    }
+
+    async function saveStudentChanges(id, btn) {
+      const requiredFields = ['full_name', 'stage', 'grade', 'age', 'email', 'phone', 'guardian_name', 'guardian_phone'];
+      const missingFields = requiredFields.filter(field => !studentTempData[id]?.[field]);
+
+      if (missingFields.length > 0) {
+        showAlert('studentsAlert', ` يجب تعديل الحقول المطلوبة: `, false);
+        return;
+      }
+
+      setLoading(btn, true);
+
+      try {
+        const response = await fetch(`${API_BASE}/edit_student/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(studentTempData[id])
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في تحديث بيانات الطالب");
+        }
+
+        const data = await response.json();
+        showAlert('studentsAlert', data.message || "تم تحديث بيانات الطالب بنجاح", true);
+        delete studentTempData[id];
+        loadStudents();
+      } catch (error) {
+        console.error('Error saving student:', error);
+        showAlert('studentsAlert', 'حدث خطأ أثناء حفظ التعديلات: ' + error.message, false);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    async function deleteStudent(id, btn) {
+      if (!confirm("هل أنت متأكد من حذف هذا الطالب؟ لا يمكن التراجع عن هذه العملية.")) {
+        return;
+      }
+
+      setLoading(btn, true);
+
+      try {
+        const response = await fetch(`${API_BASE}/delete_student/${id}`, {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في حذف الطالب");
+        }
+
+        const data = await response.json();
+        showAlert('studentsAlert', data.message || "تم حذف الطالب بنجاح", true);
+        loadStudents();
+      } catch (error) {
+        console.error('Error deleting student:', error);
+        showAlert('studentsAlert', 'حدث خطأ أثناء حذف الطالب: ' + error.message, false);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    // ============== وظائف الكورسات ==============
+    function updateCourseGradeOptions(stage) {
+      const gradeGroup = document.getElementById('courseGradeGroup');
+      const gradeCheckboxes = document.getElementById('gradeCheckboxes');
+      
+      gradeCheckboxes.innerHTML = '';
+      gradeGroup.style.display = 'none';
+      
+      if (!stage || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      const grades = {
+        'ابتدائي': ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'],
+        'اعدادي': ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'],
+        'ثانوي': ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي']
+      };
+      
+      grades[stage].forEach(grade => {
+        const checkboxId = `grade_${grade.replace(/\s+/g, '_')}`;
+        gradeCheckboxes.innerHTML += `
+          <div class="grade-checkbox">
+            <input type="checkbox" id="${checkboxId}" value="${grade}">
+            <label for="${checkboxId}">${grade}</label>
+          </div>
+        `;
+      });
+    }
+
+    function updateFilterGradeOptions(stage) {
+      const gradeSelect = document.getElementById('filterGrade');
+      const gradeGroup = document.getElementById('filterGradeGroup');
+      
+      gradeSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      gradeGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function filterCourses() {
+      const searchText = document.getElementById('courseSearchInput').value.toLowerCase();
+      const stageFilter = document.getElementById('filterStage').value;
+      const gradeFilter = document.getElementById('filterGrade')?.value || 'all';
+      const partFilter = document.getElementById('filterPart').value;
+      
+      const filteredCourses = allCourses.filter(course => {
+        const nameMatch = course.course_name?.toLowerCase().includes(searchText);
+        const stageMatch = stageFilter === 'all' || course.stage === stageFilter || course.stage === 'عام';
+        const gradeMatch = gradeFilter === 'all' || course.grade === gradeFilter || course.grade === null;
+        const partMatch = partFilter === 'all' || course.part_id == partFilter;
+        
+        return nameMatch && stageMatch && gradeMatch && partMatch;
+      });
+
+      renderCoursesTable(filteredCourses);
+    }
+
+    async function loadCourses() {
+      try {
+        const response = await fetch(`${API_BASE}/courses`);
+        if (!response.ok) throw new Error('فشل في جلب بيانات الكورسات');
+        
+        allCourses = await response.json();
+        filterCourses();
+        
+        // إضافة أحداث البحث
+        document.getElementById('courseSearchInput').addEventListener('input', filterCourses);
+        document.getElementById('filterStage').addEventListener('change', filterCourses);
+        document.getElementById('filterGrade').addEventListener('change', filterCourses);
+        document.getElementById('filterPart').addEventListener('change', filterCourses);
+        
+      } catch (error) {
+        console.error('Error loading courses:', error);
+        showAlert('coursesAlert', 'حدث خطأ أثناء تحميل الكورسات: ' + error.message, false);
+      }
+    }
+
+    function renderCoursesTable(courses = allCourses) {
+      const tbody = document.querySelector("#coursesTable tbody");
+      tbody.innerHTML = "";
+
+      if (courses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">لا توجد كورسات متاحة</td></tr>';
+        return;
+      }
+
+      courses.forEach(course => {
+        const videoId = extractYouTubeId(course.youtube_url);
+        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : '';
+        const partName = getPartName(course.part_id);
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${course.course_name}</td>
+          <td>${course.stage === 'عام' ? 'عام' : course.stage}</td>
+          <td>${course.grade || 'جميع الصفوف'}</td>
+          <td>${partName}</td>
+          <td>
+            ${thumbnailUrl ? 
+              `<img src="${thumbnailUrl}" class="youtube-thumbnail" 
+                   onclick="window.open('${course.youtube_url}', '_blank')" 
+                   title="اضغط للمشاهدة">` : 
+              'رابط غير صحيح'}
+          </td>
+          <td>${course.description || 'لا يوجد وصف'}</td>
+          <td><button class="action-btn delete-btn" onclick="deleteCourse(${course.id}, this)">حذف</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function extractYouTubeId(url) {
+      try {
+        const urlObj = new URL(url);
+        return urlObj.searchParams.get('v') || urlObj.pathname.split('/').pop();
+      } catch (e) {
+        const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&\n?#]+)/);
+        return match ? match[1] : null;
+      }
+    }
+
+    function getPartName(partId) {
+      switch(partId) {
+        case 1: return 'الشهر الأول';
+        case 2: return 'الشهر الثاني';
+        case 3: return 'الشهر الثالث';
+        default: return 'غير محدد';
+      }
+    }
+
+    async function deleteCourse(id, btn) {
+      if (!confirm("هل أنت متأكد من حذف هذا الكورس؟ لا يمكن التراجع عن هذه العملية.")) {
+        return;
+      }
+
+      setLoading(btn, true);
+
+      try {
+        const response = await fetch(`${API_BASE}/delete_course/${id}`, {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في حذف الكورس");
+        }
+
+        const data = await response.json();
+        showAlert('coursesAlert', data.message || "تم حذف الكورس بنجاح", true);
+        loadCourses();
+      } catch (error) {
+        console.error('Error deleting course:', error);
+        showAlert('coursesAlert', 'حدث خطأ أثناء حذف الكورس: ' + error.message, false);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    // ============== وظائف الامتحانات ==============
+    function updateExamGradeOptions(stage) {
+      const gradeSelect = document.getElementById('exam_grade');
+      const gradeGroup = document.getElementById('examGradeGroup');
+      
+      gradeSelect.innerHTML = '';
+      gradeGroup.style.display = 'none';
+      
+      if (!stage || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function updateExamFilterGradeOptions(stage) {
+      const gradeSelect = document.getElementById('examFilterGrade');
+      const gradeGroup = document.getElementById('examFilterGradeGroup');
+      
+      gradeSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      gradeGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function filterExams() {
+      const searchText = document.getElementById('examSearchInput').value.toLowerCase();
+      const partFilter = document.getElementById('examPartFilter').value;
+      const stageFilter = document.getElementById('examStageFilter').value;
+      const gradeFilter = document.getElementById('examFilterGrade')?.value || 'all';
+      
+      const filteredExams = allExams.filter(exam => {
+        const nameMatch = exam.exam_name?.toLowerCase().includes(searchText);
+        const partMatch = partFilter === 'all' || exam.part_id == partFilter;
+        const stageMatch = stageFilter === 'all' || exam.stage === stageFilter;
+        const gradeMatch = gradeFilter === 'all' || exam.grade === gradeFilter || (gradeFilter === 'all' && !exam.grade);
+        
+        return nameMatch && partMatch && stageMatch && gradeMatch;
+      });
+
+      renderExamsList(filteredExams);
+    }
+
+    async function loadExams() {
+      try {
+        const response = await fetch(`${API_BASE}/exams`);
+        if (!response.ok) throw new Error('فشل في جلب بيانات الامتحانات');
+        
+        allExams = await response.json();
+        filterExams();
+        
+        // إضافة أحداث البحث
+        document.getElementById('examSearchInput').addEventListener('input', filterExams);
+        document.getElementById('examPartFilter').addEventListener('change', filterExams);
+        document.getElementById('examStageFilter').addEventListener('change', filterExams);
+        document.getElementById('examFilterGrade').addEventListener('change', filterExams);
+        
+      } catch (error) {
+        console.error('Error loading exams:', error);
+        showAlert('examsAlert', 'حدث خطأ أثناء تحميل الامتحانات: ' + error.message, false);
+      }
+    }
+
+    function renderExamsList(exams = allExams) {
+      const examsList = document.getElementById("examsList");
+      examsList.innerHTML = "";
+
+      if (exams.length === 0) {
+        examsList.innerHTML = '<div class="alert">لا توجد امتحانات مسجلة</div>';
+        return;
+      }
+
+      exams.forEach(exam => {
+        const examItem = document.createElement("div");
+        examItem.className = "exam-item";
+        examItem.innerHTML = `
+          <h3>${exam.exam_name}</h3>
+          <p>${exam.questions?.length || 0} سؤال - ${getPartName(exam.part_id)}</p>
+          <div class="exam-meta">
+            <span>المرحلة: ${exam.stage === 'عام' ? 'عامة' : exam.stage}</span>
+            ${exam.grade ? `<span>الصف: ${exam.grade}</span>` : ''}
+          </div>
+          <div class="exam-actions">
+            <button class="action-btn delete-exam-btn" onclick="deleteExam(${exam.id}, this)">حذف الامتحان</button>
+          </div>
+        `;
+        examsList.appendChild(examItem);
+      });
+    }
+
+    function generateQuestionForm() {
+      const questionCount = parseInt(document.getElementById("question_count").value);
+      const questionsContainer = document.getElementById("questionsContainer");
+      questionsContainer.innerHTML = "";
+
+      for (let i = 1; i <= questionCount; i++) {
+        const questionDiv = document.createElement("div");
+        questionDiv.className = "question-container";
+        questionDiv.innerHTML = `
+          <div class="question-header">
+            <div class="question-title">السؤال ${i}</div>
+            <button type="button" class="remove-question" onclick="this.parentElement.parentElement.remove()">حذف السؤال</button>
+          </div>
+          <div class="form-group">
+            <label for="question_${i}">نص السؤال:</label>
+            <input type="text" id="question_${i}" name="questions[${i}][text]" required>
+          </div>
+          <div class="form-group">
+            <label>الاختيارات:</label>
+            <div id="options_${i}">
+              <div class="option-item">
+                <input type="text" name="questions[${i}][options][0]" placeholder="الاختيار الأول" required>
+                <input type="radio" name="questions[${i}][correct]" value="0" required> صح
+              </div>
+              <div class="option-item">
+                <input type="text" name="questions[${i}][options][1]" placeholder="الاختيار الثاني" required>
+                <input type="radio" name="questions[${i}][correct]" value="1"> صح
+              </div>
+            </div>
+            <button type="button" class="add-option" onclick="addOption(${i})">إضافة اختيار</button>
+          </div>
+        `;
+        questionsContainer.appendChild(questionDiv);
+      }
+
+      document.getElementById("saveExamBtn").style.display = "block";
+    }
+
+    function addOption(questionId) {
+      const optionsContainer = document.getElementById(`options_${questionId}`);
+      const optionCount = optionsContainer.children.length;
+      
+      if (optionCount >= 5) {
+        alert("الحد الأقصى للاختيارات هو 5");
+        return;
+      }
+
+      const optionDiv = document.createElement("div");
+      optionDiv.className = "option-item";
+      optionDiv.innerHTML = `
+        <input type="text" name="questions[${questionId}][options][${optionCount}]" placeholder="الاختيار ${optionCount + 1}" required>
+        <input type="radio" name="questions[${questionId}][correct]" value="${optionCount}"> صح
+      `;
+      optionsContainer.appendChild(optionDiv);
+    }
+
+    async function deleteExam(examId, btn) {
+      if (!confirm("هل أنت متأكد من حذف هذا الامتحان؟ لا يمكن التراجع عن هذه العملية.")) {
+        return;
+      }
+
+      setLoading(btn, true);
+
+      try {
+        const response = await fetch(`${API_BASE}/delete_exam/${examId}`, {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في حذف الامتحان");
+        }
+
+        const data = await response.json();
+        showAlert('examsAlert', data.message || "تم حذف الامتحان بنجاح", true);
+        loadExams();
+      } catch (error) {
+        console.error('Error deleting exam:', error);
+        showAlert('examsAlert', 'حدث خطأ أثناء حذف الامتحان: ' + error.message, false);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    // ============== وظائف الوجبات ==============
+    function updateAssignmentGradeOptions(stage) {
+      const gradeSelect = document.getElementById('assignment_grade');
+      const gradeGroup = document.getElementById('assignmentGradeGroup');
+      
+      gradeSelect.innerHTML = '';
+      gradeGroup.style.display = 'none';
+      
+      if (!stage || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function updateFilterAssignmentGradeOptions(stage) {
+      const gradeSelect = document.getElementById('filterAssignmentGrade');
+      const gradeGroup = document.getElementById('filterAssignmentGradeGroup');
+      
+      gradeSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      gradeGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      gradeGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          gradeSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function filterAssignments() {
+      const searchText = document.getElementById('assignmentSearchInput').value.toLowerCase();
+      const partFilter = document.getElementById('filterAssignmentPart').value;
+      const stageFilter = document.getElementById('filterAssignmentStage').value;
+      const gradeFilter = document.getElementById('filterAssignmentGrade')?.value || 'all';
+      
+      const filteredAssignments = allAssignments.filter(assignment => {
+        const nameMatch = assignment.assignment_name?.toLowerCase().includes(searchText) || 
+                         assignment.name?.toLowerCase().includes(searchText);
+        const partMatch = partFilter === 'all' || assignment.part_id == partFilter;
+        const stageMatch = stageFilter === 'all' || assignment.stage === stageFilter;
+        const gradeMatch = gradeFilter === 'all' || assignment.grade === gradeFilter || (gradeFilter === 'all' && !assignment.grade);
+        
+        return nameMatch && partMatch && stageMatch && gradeMatch;
+      });
+
+      renderAssignmentsList(filteredAssignments);
+    }
+
+    async function loadAssignments() {
+      try {
+        const response = await fetch(`${API_BASE}/assignments`);
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'فشل في جلب الواجبات');
+        }
+
+        allAssignments = data.assignments || [];
+        filterAssignments();
+        
+        // إضافة أحداث البحث
+        document.getElementById('assignmentSearchInput').addEventListener('input', filterAssignments);
+        document.getElementById('filterAssignmentPart').addEventListener('change', filterAssignments);
+        document.getElementById('filterAssignmentStage').addEventListener('change', filterAssignments);
+        document.getElementById('filterAssignmentGrade').addEventListener('change', filterAssignments);
+        
+      } catch (error) {
+        console.error('Error loading assignments:', error);
+        showAlert('assignmentsAlert', error.message, false);
+        
+        // عرض رسالة بديلة إذا فشل التحميل
+        const container = document.getElementById("assignmentsList");
+        container.innerHTML = `
+          <div class="no-data-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>حدث خطأ أثناء تحميل الواجبات</p>
+            <button class="btn btn-primary" onclick="loadAssignments()">إعادة المحاولة</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderAssignmentsList(assignments = allAssignments) {
+      const container = document.getElementById("assignmentsList");
+      container.innerHTML = "";
+
+      if (!assignments || assignments.length === 0) {
+        container.innerHTML = `
+          <div class="no-data-message">
+            <i class="fas fa-book-open"></i>
+            <p>لا توجد واجبات متاحة حالياً</p>
+          </div>
+        `;
+        return;
+      }
+
+      assignments.forEach(assignment => {
+        const assignmentName = assignment.name || assignment.assignment_name || "بدون اسم";
+        const questionsCount = assignment.questions_count || assignment.questions?.length || 0;
+        const partName = getPartName(assignment.part_id);
+        const stage = assignment.stage || "غير محدد";
+        const grade = assignment.grade || "جميع الصفوف";
+
+        const assignmentItem = document.createElement("div");
+        assignmentItem.className = "assignment-item";
+        assignmentItem.innerHTML = `
+          <div class="assignment-header">
+            <h3>${assignmentName}</h3>
+            <span class="badge assignment-badge">${questionsCount} أسئلة</span>
+          </div>
+          <div class="assignment-meta">
+            <span><i class="fas fa-calendar"></i> ${partName}</span>
+            <span><i class="fas fa-graduation-cap"></i> ${stage}</span>
+            <span><i class="fas fa-user-graduate"></i> ${grade}</span>
+          </div>
+          <div class="assignment-actions">
+            <button class="btn btn-danger" onclick="deleteAssignment(${assignment.id}, this)">
+              <i class="fas fa-trash"></i> حذف
+            </button>
+          </div>
+        `;
+        container.appendChild(assignmentItem);
+      });
+    }
+
+    function generateAssignmentQuestions() {
+      const count = parseInt(document.getElementById("assignment_question_count").value);
+      const container = document.getElementById("assignmentQuestionsContainer");
+      container.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const questionDiv = document.createElement("div");
+        questionDiv.className = "question-container";
+        questionDiv.innerHTML = `
+          <div class="question-header">
+            <div class="question-title">السؤال ${i}</div>
+          </div>
+          <div class="form-group">
+            <label for="assignment_question_${i}">نص السؤال:</label>
+            <input type="text" id="assignment_question_${i}" name="questions[${i}][text]" required>
+          </div>
+          <div class="form-group">
+            <label>الاختيارات:</label>
+            <div id="assignment_options_${i}">
+              <div class="option-item">
+                <input type="text" name="questions[${i}][options][0]" placeholder="الاختيار الأول" required>
+                <input type="radio" name="questions[${i}][correct]" value="0" required> صح
+              </div>
+              <div class="option-item">
+                <input type="text" name="questions[${i}][options][1]" placeholder="الاختيار الثاني" required>
+                <input type="radio" name="questions[${i}][correct]" value="1"> صح
+              </div>
+            </div>
+            <button type="button" class="add-option" onclick="addAssignmentOption(${i})">إضافة اختيار</button>
+          </div>
+        `;
+        container.appendChild(questionDiv);
+      }
+
+      document.getElementById("saveAssignmentBtn").style.display = "block";
+    }
+
+    function addAssignmentOption(questionId) {
+      const container = document.getElementById(`assignment_options_${questionId}`);
+      const count = container.children.length;
+      
+      if (count >= 5) {
+        alert("الحد الأقصى للاختيارات هو 5");
+        return;
+      }
+
+      const optionDiv = document.createElement("div");
+      optionDiv.className = "option-item";
+      optionDiv.innerHTML = `
+        <input type="text" name="questions[${questionId}][options][${count}]" placeholder="الاختيار ${count + 1}" required>
+        <input type="radio" name="questions[${questionId}][correct]" value="${count}"> صح
+      `;
+      container.appendChild(optionDiv);
+    }
+
+    async function saveAssignment(e) {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById('saveAssignmentBtn');
+      
+      setLoading(submitBtn, true);
+
+      try {
+        // جمع بيانات الأسئلة
+        const questions = [];
+        const questionElements = document.querySelectorAll('#assignmentQuestionsContainer .question-container');
+        
+        for (const qElement of questionElements) {
+          const questionText = qElement.querySelector('input[name^="questions["][type="text"]').value;
+          const optionInputs = qElement.querySelectorAll('input[name^="questions["][placeholder^="الاختيار"]');
+          const correctInput = qElement.querySelector('input[name^="questions["][type="radio"]:checked');
+          
+          if (!questionText || !correctInput) {
+            throw new Error('الرجاء إكمال جميع بيانات الأسئلة');
+          }
+          
+          const options = Array.from(optionInputs).map(opt => opt.value);
+          const correct = parseInt(correctInput.value);
+          
+          questions.push({
+            text: questionText,
+            options: options,
+            correct: correct
+          });
+        }
+
+        const assignmentData = {
+          assignment_name: form.assignment_name.value,
+          part_id: parseInt(form.part_id.value),
+          stage: form.stage.value,
+          grade: form.stage.value === 'عام' ? null : form.grade.value,
+          description: form.description.value,
+          questions: questions
+        };
+
+        const response = await fetch(`${API_BASE}/add_assignment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(assignmentData)
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "فشل في حفظ الوجبة");
+        }
+
+        showAlert('assignmentsAlert', data.message || "تم حفظ الوجبة بنجاح", true);
+        form.reset();
+        document.getElementById("assignmentQuestionsContainer").innerHTML = "";
+        document.getElementById("saveAssignmentBtn").style.display = "none";
+        loadAssignments();
+      } catch (error) {
+        console.error('Error saving assignment:', error);
+        showAlert('assignmentsAlert', error.message, false);
+      } finally {
+        setLoading(submitBtn, false);
+      }
+    }
+
+    async function deleteAssignment(id, btn) {
+      if (!confirm("هل أنت متأكد من حذف هذه الوجبة؟ لا يمكن التراجع عن هذه العملية.")) {
+        return;
+      }
+
+      setLoading(btn, true);
+
+      try {
+        const response = await fetch(`${API_BASE}/delete_assignment/${id}`, {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في حذف الوجبة");
+        }
+
+        const data = await response.json();
+        showAlert('assignmentsAlert', data.message || "تم حذف الوجبة بنجاح", true);
+        loadAssignments();
+      } catch (error) {
+        console.error('Error deleting assignment:', error);
+        showAlert('assignmentsAlert', 'حدث خطأ أثناء حذف الوجبة: ' + error.message, false);
+      } finally {
+        setLoading(btn, false);
+      }
+    }
+
+    // ============== وظائف عرض الدرجات ==============
+    function updateGradeClassOptions(stage) {
+      const classSelect = document.getElementById('gradeClassFilter');
+      const classGroup = document.getElementById('gradeClassGroup');
+      
+      classSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      classGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      classGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    function updateAssignmentGradeClassOptions(stage) {
+      const classSelect = document.getElementById('assignmentGradeClassFilter');
+      const classGroup = document.getElementById('assignmentGradeClassGroup');
+      
+      classSelect.innerHTML = '<option value="all">جميع الصفوف</option>';
+      classGroup.style.display = 'none';
+      
+      if (stage === 'all' || stage === 'عام') return;
+
+      classGroup.style.display = 'block';
+      
+      if (stage === 'ابتدائي') {
+        const grades = ['رابعة ابتدائي', 'خامسة ابتدائي', 'سادسة ابتدائي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'اعدادي') {
+        const grades = ['أولى اعدادي', 'ثانية اعدادي', 'ثالثة اعدادي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      } 
+      else if (stage === 'ثانوي') {
+        const grades = ['أولى ثانوي', 'ثانية ثانوي', 'ثالثة ثانوي'];
+        grades.forEach(grade => {
+          classSelect.innerHTML += `<option value="${grade}">${grade}</option>`;
+        });
+      }
+    }
+
+    async function loadExamGrades() {
+      try {
+        const stageFilter = document.getElementById('gradeStageFilter').value;
+        const classFilter = document.getElementById('gradeClassFilter').value;
+        const partFilter = document.getElementById('gradePartFilter').value;
+        
+        // بناء رابط البحث مع المعلمات
+        const queryParams = new URLSearchParams();
+        if (stageFilter !== 'all') queryParams.append('stage', stageFilter);
+        if (classFilter !== 'all') queryParams.append('grade', classFilter);
+        if (partFilter !== 'all') queryParams.append('part_id', partFilter);
+        
+        const response = await fetch(`${API_BASE}/exam_grades?${queryParams}`);
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'فشل في جلب درجات الامتحانات');
+        }
+
+        allExamGrades = data.grades || [];
+        filterGradeResults();
+        
+      } catch (error) {
+        console.error('Error loading exam grades:', error);
+        const gradesList = document.getElementById("gradesList");
+        gradesList.innerHTML = `
+          <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            <p>${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    function filterGradeResults() {
+      const searchText = document.getElementById('gradeSearchInput').value.toLowerCase();
+      const gradesList = document.getElementById("gradesList");
+      
+      if (!allExamGrades || allExamGrades.length === 0) {
+        gradesList.innerHTML = '<div class="alert">لا توجد نتائج امتحانات</div>';
+        return;
+      }
+      
+      const filteredGrades = allExamGrades.filter(grade => {
+        return grade.student_name?.toLowerCase().includes(searchText) || 
+               grade.student_code?.toLowerCase().includes(searchText);
+      });
+      
+      renderExamGrades(filteredGrades);
+    }
+
+    function renderExamGrades(grades = allExamGrades) {
+      const gradesList = document.getElementById("gradesList");
+      gradesList.innerHTML = "";
+
+      if (!grades || grades.length === 0) {
+        gradesList.innerHTML = '<div class="alert">لا توجد نتائج امتحانات</div>';
+        return;
+      }
+
+      // تجميع النتائج حسب الطالب
+      const studentsMap = {};
+      
+      grades.forEach(grade => {
+        if (!studentsMap[grade.student_id]) {
+          studentsMap[grade.student_id] = {
+            student_id: grade.student_id,
+            student_name: grade.student_name,
+            student_code: grade.student_code,
+            stage: grade.stage,
+            grade: grade.grade,
+            exams: []
+          };
+        }
+        
+        studentsMap[grade.student_id].exams.push({
+          exam_name: grade.exam_name,
+          part_id: grade.part_id,
+          score: grade.score,
+          total: grade.total,
+          percentage: grade.percentage
+        });
+      });
+
+      // عرض النتائج
+      Object.values(studentsMap).forEach(student => {
+        const studentItem = document.createElement("div");
+        studentItem.className = "grade-item";
+        
+        let examsHTML = '';
+        student.exams.forEach(exam => {
+          examsHTML += `
+            <div class="grade-meta">
+              <span><i class="fas fa-file-alt"></i> ${exam.exam_name}</span>
+              <span><i class="fas fa-calendar"></i> ${getPartName(exam.part_id)}</span>
+              <span><i class="fas fa-percentage"></i> ${exam.percentage}%</span>
+              <span><i class="fas fa-star"></i> ${exam.score}/${exam.total}</span>
+            </div>
+          `;
+        });
+        
+        studentItem.innerHTML = `
+          <div class="grade-header">
+            <h3>${student.student_name} (${student.student_code})</h3>
+            <span class="badge">${student.grade}</span>
+          </div>
+          ${examsHTML}
+        `;
+        
+        gradesList.appendChild(studentItem);
+      });
+    }
+
+    async function loadAssignmentGrades() {
+      try {
+        const stageFilter = document.getElementById('assignmentGradeStageFilter').value;
+        const classFilter = document.getElementById('assignmentGradeClassFilter').value;
+        const partFilter = document.getElementById('assignmentGradePartFilter').value;
+        
+        // بناء رابط البحث مع المعلمات
+        const queryParams = new URLSearchParams();
+        if (stageFilter !== 'all') queryParams.append('stage', stageFilter);
+        if (classFilter !== 'all') queryParams.append('grade', classFilter);
+        if (partFilter !== 'all') queryParams.append('part_id', partFilter);
+        
+        const response = await fetch(`${API_BASE}/assignment_grades?${queryParams}`);
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'فشل في جلب درجات الواجبات');
+        }
+
+        allAssignmentGrades = data.grades || [];
+        filterAssignmentGradeResults();
+        
+      } catch (error) {
+        console.error('Error loading assignment grades:', error);
+        const assignmentGradesList = document.getElementById("assignmentGradesList");
+        assignmentGradesList.innerHTML = `
+          <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i>
+            <p>${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    function filterAssignmentGradeResults() {
+      const searchText = document.getElementById('assignmentGradeSearchInput').value.toLowerCase();
+      const assignmentGradesList = document.getElementById("assignmentGradesList");
+      
+      if (!allAssignmentGrades || allAssignmentGrades.length === 0) {
+        assignmentGradesList.innerHTML = '<div class="alert">لا توجد نتائج واجبات</div>';
+        return;
+      }
+      
+      const filteredGrades = allAssignmentGrades.filter(grade => {
+        return grade.student_name?.toLowerCase().includes(searchText) || 
+               grade.student_code?.toLowerCase().includes(searchText);
+      });
+      
+      renderAssignmentGrades(filteredGrades);
+    }
+
+    function renderAssignmentGrades(grades = allAssignmentGrades) {
+      const assignmentGradesList = document.getElementById("assignmentGradesList");
+      assignmentGradesList.innerHTML = "";
+
+      if (!grades || grades.length === 0) {
+        assignmentGradesList.innerHTML = '<div class="alert">لا توجد نتائج واجبات</div>';
+        return;
+      }
+
+      // تجميع النتائج حسب الطالب
+      const studentsMap = {};
+      
+      grades.forEach(grade => {
+        if (!studentsMap[grade.student_id]) {
+          studentsMap[grade.student_id] = {
+            student_id: grade.student_id,
+            student_name: grade.student_name,
+            student_code: grade.student_code,
+            stage: grade.stage,
+            grade: grade.grade,
+            assignments: []
+          };
+        }
+        
+        studentsMap[grade.student_id].assignments.push({
+          assignment_name: grade.assignment_name,
+          part_id: grade.part_id,
+          score: grade.score,
+          total: grade.total,
+          percentage: grade.percentage
+        });
+      });
+
+      // عرض النتائج
+      Object.values(studentsMap).forEach(student => {
+        const studentItem = document.createElement("div");
+        studentItem.className = "grade-item";
+        
+        let assignmentsHTML = '';
+        student.assignments.forEach(assignment => {
+          assignmentsHTML += `
+            <div class="grade-meta">
+              <span><i class="fas fa-tasks"></i> ${assignment.assignment_name}</span>
+              <span><i class="fas fa-calendar"></i> ${getPartName(assignment.part_id)}</span>
+              <span><i class="fas fa-percentage"></i> ${assignment.percentage}%</span>
+              <span><i class="fas fa-star"></i> ${assignment.score}/${assignment.total}</span>
+            </div>
+          `;
+        });
+        
+        studentItem.innerHTML = `
+          <div class="grade-header">
+            <h3>${student.student_name} (${student.student_code})</h3>
+            <span class="badge">${student.grade}</span>
+          </div>
+          ${assignmentsHTML}
+        `;
+        
+        assignmentGradesList.appendChild(studentItem);
+      });
+    }
+
+    // ============== أحداث النماذج ==============
+    document.getElementById("addStudentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById('addStudentBtn');
+      
+      setLoading(submitBtn, true);
+
+      try {
+        const jsonData = {
+          student_code: form.student_code.value,
+          full_name: form.full_name.value,
+          stage: form.stage.value,
+          grade: form.grade.value,
+          age: form.age.value,
+          email: form.email.value,
+          phone: form.phone.value,
+          guardian_name: form.guardian_name.value,
+          guardian_phone: form.guardian_phone.value
+        };
+
+        const response = await fetch(`${API_BASE}/add_student`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(jsonData)
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في إضافة الطالب");
+        }
+
+        const data = await response.json();
+        showAlert('studentsAlert', data.message || "تمت إضافة الطالب بنجاح", true);
+        form.reset();
+        document.getElementById('gradeGroup').style.display = 'none';
+        loadStudents();
+      } catch (error) {
+        console.error('Error adding student:', error);
+        showAlert('studentsAlert', 'خطأ  :  كود الطالب مستخدم من قبل' , false);
+      } finally {
+        setLoading(submitBtn, false);
+      }
+    });
+
+    document.getElementById("addCourseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById('addCourseBtn');
+      
+      setLoading(submitBtn, true);
+
+      try {
+        const stage = form.stage.value;
+        let grades = [];
+        
+        if (stage !== 'عام') {
+          const checkboxes = document.querySelectorAll('#gradeCheckboxes input[type="checkbox"]:checked');
+          grades = Array.from(checkboxes).map(cb => cb.value);
+          
+          if (grades.length === 0) {
+            throw new Error('يجب تحديد صف واحد على الأقل');
+          }
+        }
+
+        const jsonData = {
+          course_name: form.course_name.value,
+          youtube_url: form.youtube_url.value,
+          description: form.description.value,
+          stage: stage,
+          part_id: parseInt(form.part_id.value),
+          grades: grades
+        };
+
+        const response = await fetch(`${API_BASE}/add_course`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(jsonData)
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "فشل في إضافة الكورس");
+        }
+
+        const data = await response.json();
+        showAlert('coursesAlert', data.message || "تمت إضافة الكورس بنجاح", true);
+        form.reset();
+        document.getElementById('courseGradeGroup').style.display = 'none';
+        loadCourses();
+      } catch (error) {
+        console.error('Error adding course:', error);
+        showAlert('coursesAlert', 'حدث خطأ أثناء إضافة الكورس: ' + error.message, false);
+      } finally {
+        setLoading(submitBtn, false);
+      }
+    });
+
+    document.getElementById("examForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const submitBtn = document.getElementById('saveExamBtn');
+      
+      setLoading(submitBtn, true);
+
+      try {
+        // جمع بيانات الأسئلة
+        const questions = [];
+        const questionElements = document.querySelectorAll('.question-container');
+        
+        questionElements.forEach((qElement, index) => {
+          const questionText = qElement.querySelector('input[name^="questions["][type="text"]').value;
+          const options = Array.from(qElement.querySelectorAll('input[name^="questions["][placeholder^="الاختيار"]')).map(opt => opt.value);
+          const correct = qElement.querySelector('input[name^="questions["][type="radio"]:checked')?.value;
+          
+          if (!questionText || options.some(opt => !opt) || correct === undefined) {
+            throw new Error(`الرجاء إكمال جميع بيانات السؤال ${index + 1}`);
+          }
+          
+          questions.push({
+            text: questionText,
+            options: options,
+            correct: parseInt(correct)
+          });
+        });
+
+        const examData = {
+          exam_name: form.exam_name.value,
+          part_id: form.part_id.value,
+          stage: form.stage.value,
+          questions: questions
+        };
+
+        // إضافة grade فقط إذا كانت المرحلة ليست "عام"
+        if (form.stage.value !== 'عام') {
+          examData.grade = form.grade.value;
+        }
+
+        // إضافة duration_minutes إذا كانت موجودة في النموذج
+        if (form.duration_minutes && form.duration_minutes.value) {
+          examData.duration_minutes = parseInt(form.duration_minutes.value);
+        }
+
+        const response = await fetch(`${API_BASE}/add_exam`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(examData)
+        });
+
+        const data = await response.json();
+        
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'فشل في حفظ الامتحان');
+        }
+
+        showAlert('examsAlert', data.message || "تم حفظ الامتحان بنجاح", true);
+        form.reset();
+        document.getElementById('questionsContainer').innerHTML = "";
+        document.getElementById('saveExamBtn').style.display = "none";
+        loadExams();
+      } catch (error) {
+        console.error('Error saving exam:', error);
+        showAlert('examsAlert', 'حدث خطأ أثناء حفظ الامتحان: ' + error.message, false);
+      } finally {
+        setLoading(submitBtn, false);
+      }
+    });
+
+    document.getElementById("generateQuestionsBtn").addEventListener("click", generateQuestionForm);
+    document.getElementById("exam_stage").addEventListener("change", function() {
+      updateExamGradeOptions(this.value);
+    });
+
+    document.getElementById("assignmentForm").addEventListener("submit", saveAssignment);
+    document.getElementById("generateAssignmentQuestionsBtn").addEventListener("click", generateAssignmentQuestions);
+    document.getElementById("assignment_stage").addEventListener("change", function() {
+      updateAssignmentGradeOptions(this.value);
+    });
+
+    // ============== تهيئة الصفحة ==============
+    document.addEventListener('DOMContentLoaded', () => {
+      // تهيئة قاعدة البيانات أولاً
+      fetch(`${API_BASE}/init_db`, { method: 'POST' })
+        .then(response => {
+          if (!response.ok) throw new Error('فشل في تهيئة قاعدة البيانات');
+          return response.json();
+        })
+        .then(data => {
+          console.log(data.message);
+          // تحميل البيانات بعد التهيئة
+          loadStudents();
+          loadCourses();
+          loadExams();
+          loadAssignments();
+        })
+        .catch(error => {
+          console.error('Error initializing database:', error);
+          // مع ذلك حاول تحميل البيانات
+          loadStudents();
+          loadCourses();
+          loadExams();
+          loadAssignments();
+        });
+    });
+  </script>
+</body>
+</html>
